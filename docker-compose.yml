@@ -1,0 +1,16 @@
+services:
+  oci-ip-panel:
+    build: .
+    container_name: oci-ip-panel
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8088:8088"
+    environment:
+      - PANEL_DATA_DIR=/app/data
+      - PANEL_PORT=8088
+      # Optional: supply your own Fernet key instead of auto-generating /app/data/.master.key
+      # - PANEL_MASTER_KEY=
+    volumes:
+      - ./data:/app/data
+      # Uncomment below ONLY if using the Local Xboard Docker adapter from inside this container:
+      # - /var/run/docker.sock:/var/run/docker.sock

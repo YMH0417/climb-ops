@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>Initial Setup · {{ title }}</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316161a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23f5f5f7' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%232997ff'/%3E%3C/svg%3E" />
+  <link rel="preload" href="/static/fonts/SamsungSharpSans-700.woff" as="font" type="font/woff" crossorigin />
+  <link rel="preload" href="/static/fonts/SamsungOne-400.woff" as="font" type="font/woff" crossorigin />
+  <style>
+    @font-face {
+      font-family: "SamsungSharpSans";
+      src: url("/static/fonts/SamsungSharpSans-400.woff") format("woff");
+      font-weight: 400; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: "SamsungSharpSans";
+      src: url("/static/fonts/SamsungSharpSans-500.woff") format("woff");
+      font-weight: 500; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: "SamsungSharpSans";
+      src: url("/static/fonts/SamsungSharpSans-700.woff") format("woff");
+      font-weight: 600 700; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: "SamsungOne";
+      src: url("/static/fonts/SamsungOne-400.woff") format("woff");
+      font-weight: 400 500; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: "SamsungOne";
+      src: url("/static/fonts/SamsungOne-700.woff") format("woff");
+      font-weight: 600 700; font-style: normal; font-display: swap;
+    }
+    :root {
+      --bg: #000000;
+      --surface: rgba(22, 22, 25, 0.8);
+      --input-bg: rgba(255, 255, 255, 0.045);
+      --input-bg-focus: rgba(255, 255, 255, 0.075);
+      --hairline: rgba(255, 255, 255, 0.09);
+      --hairline-strong: rgba(255, 255, 255, 0.16);
+      --text: #f5f5f7;
+      --secondary: #86868b;
+      --tertiary: #636366;
+      --accent: #2997ff;
+      --accent-ring: rgba(41, 151, 255, 0.28);
+      --danger-bg: rgba(255, 69, 58, 0.12);
+      --display: "SamsungSharpSans", "SamsungOne", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --sans: "SamsungOne", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: #000;
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(900px 520px at 50% -10%, rgba(41, 151, 255, 0.12), transparent 60%),
+        radial-gradient(600px 420px at 85% 105%, rgba(255, 255, 255, 0.045), transparent 60%),
+        #000000;
+    }
+    .shell { width: 100%; max-width: 460px; }
+    .card {
+      background: var(--surface);
+      backdrop-filter: saturate(180%) blur(28px);
+      -webkit-backdrop-filter: saturate(180%) blur(28px);
+      border: 1px solid var(--hairline);
+      border-radius: 26px;
+      padding: 34px 30px 30px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 28px 80px rgba(0, 0, 0, 0.65);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(41, 151, 255, 0.14);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-family: var(--display);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+    .sub {
+      font-size: 13.5px;
+      color: var(--secondary);
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+    .error-box {
+      display: none;
+      margin-bottom: 16px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: var(--danger-bg);
+      border: 1px solid rgba(255, 69, 58, 0.28);
+      color: #ff6961;
+      font-size: 13px;
+    }
+    .error-box.show { display: block; }
+    .field { margin-bottom: 15px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--secondary);
+      margin-bottom: 6px;
+      padding-left: 2px;
+    }
+    input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+    input::placeholder { color: var(--tertiary); }
+    input:hover { border-color: var(--hairline-strong); }
+    input:focus {
+      background: var(--input-bg-focus);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3.5px var(--accent-ring);
+    }
+    .submit-btn {
+      width: 100%;
+      height: 46px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 980px;
+      background: #f5f5f7;
+      color: #1d1d1f;
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      cursor: pointer;
+      transition: background-color 0.2s var(--ease), transform 0.15s var(--ease), opacity 0.2s;
+    }
+    .submit-btn:hover:not(:disabled) { background: #ffffff; }
+    .submit-btn:active:not(:disabled) { transform: scale(0.985); }
+    .submit-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .foot {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--tertiary);
+    }
+    @media (max-width: 480px) {
+      .card { padding: 26px 20px 24px; border-radius: 22px; }
+      .row2 { grid-template-columns: 1fr; gap: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="card">
+      <div class="badge">First-Run Setup</div>
+      <h1>Initialize Console</h1>
+      <p class="sub">Create the primary administrator account and configure your console. You can add OCI keys, proxy panels, and managed nodes right after sign-in.</p>
+
+      <div id="err" class="error-box" role="alert"></div>
+
+      <form id="setupForm">
+        <div class="field">
+          <label for="siteTitle">Console Title</label>
+          <input id="siteTitle" type="text" value="{{ title }}" placeholder="Climb Ops · OCI IP Console" required />
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="username">Admin Account</label>
+            <input id="username" type="text" placeholder="admin@example.com" autocomplete="username" required autofocus />
+          </div>
+          <div class="field">
+            <label for="displayName">Display Name</label>
+            <input id="displayName" type="text" value="Administrator" placeholder="Administrator" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="password">Password (min 8 characters)</label>
+          <input id="password" type="password" placeholder="Enter strong password" autocomplete="new-password" minlength="8" required />
+        </div>
+        <div class="field">
+          <label for="confirmPassword">Confirm Password</label>
+          <input id="confirmPassword" type="password" placeholder="Re-enter password" autocomplete="new-password" minlength="8" required />
+        </div>
+        <button id="submitBtn" class="submit-btn" type="submit">Create Administrator &amp; Launch</button>
+      </form>
+    </section>
+    <p class="foot">Self-hosted OCI Network &amp; Panel Operations Console</p>
+  </main>
+
+  <script>
+    const form = document.getElementById("setupForm");
+    const errBox = document.getElementById("err");
+    const btn = document.getElementById("submitBtn");
+
+    function showErr(msg) {
+      errBox.textContent = msg;
+      errBox.classList.add("show");
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errBox.classList.remove("show");
+      const pw = document.getElementById("password").value;
+      const pw2 = document.getElementById("confirmPassword").value;
+      if (pw.length < 8) { showErr("Password must be at least 8 characters."); return; }
+      if (pw !== pw2) { showErr("Passwords do not match."); return; }
+
+      btn.disabled = true;
+      btn.textContent = "Initializing...";
+      try {
+        const res = await fetch("/api/setup/initialize", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "XMLHttpRequest"
+          },
+          body: JSON.stringify({
+            site_title: document.getElementById("siteTitle").value.trim(),
+            username: document.getElementById("username").value.trim(),
+            display_name: document.getElementById("displayName").value.trim(),
+            password: pw
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showErr(data.detail || `Setup failed (HTTP ${res.status})`);
+          return;
+        }
+        window.location.href = "/";
+      } catch {
+        showErr("Network request failed. Please try again.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Create Administrator & Launch";
+      }
+    });
+  </script>
+</body>
+</html>

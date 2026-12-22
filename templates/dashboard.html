@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title id="docTitle">{{ title }}</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316161a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23f5f5f7' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%232997ff'/%3E%3C/svg%3E" />
+  <link rel="preload" href="/static/fonts/SamsungSharpSans-700.woff" as="font" type="font/woff" crossorigin />
+  <link rel="preload" href="/static/fonts/SamsungOne-400.woff" as="font" type="font/woff" crossorigin />
+  <link rel="preload" href="/static/fonts/SamsungOne-700.woff" as="font" type="font/woff" crossorigin />
+  <link rel="stylesheet" href="/static/app.css?v=11" />
+  <script>
+    if (localStorage.getItem("ops_layout_mode") === "list") {
+      document.documentElement.dataset.layout = "list";
+    }
+  </script>
+</head>
+<body>
+  <script id="bootUser" type="application/json">{{ user_json | safe }}</script>
+  <script id="bootSite" type="application/json">{{ site_json | safe }}</script>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M3.6 9h16.8M3.6 15h16.8"/>
+            <path d="M12 3a13.5 13.5 0 0 0 0 18M12 3a13.5 13.5 0 0 1 0 18"/>
+          </svg>
+        </div>
+        <span id="brandTitle" class="brand-name">{{ title }}</span>
+      </div>
+
+      <nav id="primaryTabs" class="nav-tabs hidden" aria-label="Console views">
+        <button class="nav-tab active" type="button" data-view="overview">Overview</button>
+        <button class="nav-tab" type="button" data-view="admin">Admin</button>
+      </nav>
+
+      <div class="nav-right">
+        <button id="accountBtn" class="nav-user-btn" type="button" title="Account & Password">
+          <span id="navUserName" class="nav-user-name">{{ username }}</span>
+          <span id="navRoleBadge" class="role-badge"></span>
+        </button>
+        <button id="refreshBtn" class="btn nav-refresh-btn" type="button" aria-label="Refresh">
+          <svg id="refreshIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+          </svg>
+          <span class="nav-btn-label">Refresh</span>
+        </button>
+        <button id="logoutBtn" class="btn btn-ghost nav-logout-btn" type="button" aria-label="Sign out" title="Sign out">
+          <svg class="nav-logout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span class="nav-btn-label">Sign out</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobilePrimaryTabs" class="mobile-nav-row hidden">
+      <div class="nav-tabs mobile-tabs-full" role="tablist">
+        <button class="nav-tab active" type="button" data-view="overview">Overview</button>
+        <button class="nav-tab" type="button" data-view="admin">Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toastText"></span>
+  </div>
+
+  <main class="main">
+    <!-- OVERVIEW VIEW -->
+    <div id="overviewView">
+      <section class="hero">
+        <div class="hero-left">
+          <h1 class="hero-title">Node Network</h1>
+          <div class="hero-meta">
+            <span id="syncSummary">Checking node status...</span>
+            <span class="meta-sep">·</span>
+            <span id="lastUpdated">Connecting...</span>
+          </div>
+        </div>
+
+        <div class="hero-controls">
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input id="nodeSearch" class="search-input" type="search" placeholder="Filter nodes, region, IP..." aria-label="Filter nodes" />
+          </div>
+
+          <div class="controls-pair">
+            <select id="groupSelect" class="control-select" aria-label="Group nodes">
+              <option value="none">Group: Flat</option>
+              <option value="panel">Group: Panel</option>
+              <option value="region">Group: Region</option>
+            </select>
+
+            <div id="viewSwitch" class="view-switch" role="group" aria-label="Layout view">
+              <button class="view-btn active" type="button" data-layout="cards" title="Card grid view" aria-label="Card grid view">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                </svg>
+              </button>
+              <button class="view-btn" type="button" data-layout="list" title="Compact list view" aria-label="Compact list view">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+                  <circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="nodesContainer" class="nodes-container" aria-live="polite">
+        <section class="grid skeleton-cards-view{% if (skeleton_count | default(3)) > 1 %} grid-scroll-mobile{% endif %}">
+          {% for _ in range(skeleton_count | default(3)) %}
+          <article class="node-card skeleton-card" aria-hidden="true">
+            <div class="sk-row">
+              <div style="flex:1">
+                <div class="skeleton-line" style="width:52%;height:20px;margin-bottom:8px;"></div>
+                <div class="skeleton-line" style="width:68%;height:12px;"></div>
+              </div>
+              <div class="skeleton-line" style="width:74px;height:24px;border-radius:999px;"></div>
+            </div>
+            <div class="skeleton-line" style="width:100%;height:76px;border-radius:16px;"></div>
+            <div class="skeleton-line" style="width:100%;height:68px;border-radius:14px;"></div>
+            <div class="skeleton-line" style="width:100%;height:42px;border-radius:12px;"></div>
+            <div class="sk-actions">
+              <div class="skeleton-line" style="height:42px;border-radius:999px;"></div>
+              <div class="skeleton-line" style="height:42px;border-radius:999px;"></div>
+            </div>
+          </article>
+          {% endfor %}
+        </section>
+
+        <div class="skeleton-list-view" aria-hidden="true">
+          <section class="data-card desktop-table">
+            <table>
+              <thead>
+                <tr><th>Node</th><th>Public IP</th><th>Monthly Egress</th><th>Panel</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody>
+                {% for _ in range(skeleton_count | default(3)) %}
+                <tr>
+                  <td><div class="skeleton-line" style="width:110px;height:15px;margin-bottom:6px;"></div><div class="skeleton-line" style="width:140px;height:11px;"></div></td>
+                  <td><div class="skeleton-line" style="width:128px;height:18px;"></div></td>
+                  <td><div class="skeleton-line" style="width:148px;height:12px;margin-bottom:6px;"></div><div class="skeleton-line" style="width:148px;height:6px;"></div></td>
+                  <td><div class="skeleton-line" style="width:88px;height:13px;margin-bottom:5px;"></div><div class="skeleton-line" style="width:54px;height:10px;"></div></td>
+                  <td><div class="skeleton-line" style="width:74px;height:24px;border-radius:999px;"></div></td>
+                  <td><div style="display:flex;gap:6px;"><div class="skeleton-line" style="width:66px;height:30px;border-radius:999px;"></div><div class="skeleton-line" style="width:54px;height:30px;border-radius:999px;"></div></div></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </section>
+          <section class="mobile-list">
+            {% for _ in range(skeleton_count | default(3)) %}
+            <div class="compact-mobile-item">
+              <div class="hm-top">
+                <div style="flex:1"><div class="skeleton-line" style="width:45%;height:15px;margin-bottom:6px;"></div><div class="skeleton-line" style="width:72%;height:11px;"></div></div>
+                <div class="skeleton-line" style="width:68px;height:22px;border-radius:999px;"></div>
+              </div>
+              <div class="cm-ip-row">
+                <div class="skeleton-line" style="width:130px;height:18px;"></div>
+                <div class="skeleton-line" style="width:110px;height:30px;border-radius:999px;"></div>
+              </div>
+            </div>
+            {% endfor %}
+          </section>
+        </div>
+      </div>
+
+      <div class="section-bar history-bar">
+        <div class="history-head-left">
+          <h2 class="section-title">Activity Log</h2>
+          <span id="historyCount" class="section-note">Loading...</span>
+        </div>
+
+        <div class="history-controls">
+          <div class="search-wrap history-search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input id="historySearch" class="search-input" type="search" placeholder="Search IP, actor, notes..." aria-label="Search activity log" />
+          </div>
+
+          <div class="history-selects">
+            <select id="historyActionFilter" class="control-select" aria-label="Filter by action">
+              <option value="all">Action: All</option>
+              <option value="rotate">Rotate IP</option>
+              <option value="sync">Sync Only</option>
+              <option id="historyAdminOpt" value="admin" class="hidden">Admin Changes</option>
+            </select>
+            <select id="historyStatusFilter" class="control-select" aria-label="Filter by status">
+              <option value="all">Status: All</option>
+              <option value="success">Success</option>
+              <option value="warning">Warning</option>
+              <option value="error">Failed</option>
+            </select>
+            <select id="historyNodeFilter" class="control-select" aria-label="Filter by node">
+              <option value="">Node: All</option>
+            </select>
+            <button id="historyResetBtn" class="btn btn-ghost btn-sm hidden" type="button">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="data-card desktop-table history-scroll">
+        <div class="v-scroll-3">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Actor</th>
+                <th>Target</th>
+                <th>Action</th>
+                <th>Change</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="historyBodyDesktop">
+              <tr><td colspan="8" class="empty-state">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="scroll-shell mobile-list-shell" data-vscroll-shell="history">
+        <section id="historyBodyMobile" class="mobile-list history-scroll-mobile" aria-live="polite">
+          <div class="empty-state">Loading...</div>
+        </section>
+        <div class="v-rail" aria-hidden="true"><div class="v-thumb"></div></div>
+        <div class="scroll-fade-bottom" aria-hidden="true"></div>
+      </div>
+
+      <div id="historyMoreWrap" class="history-more-wrap hidden">
+        <button id="historyMoreBtn" class="btn" type="button">Load more events</button>
+      </div>
+    </div>
+
+    <!-- ADMIN VIEW -->
+    <div id="adminView" class="hidden">
+      <section class="hero">
+        <div class="hero-left">
+          <h1 class="hero-title">Administration</h1>
+          <div class="hero-meta">
+            <span>Manage Oracle nodes, API keys, proxy panels, user roles, and console settings</span>
+          </div>
+        </div>
+      </section>
+
+      <div id="adminSubtabs" class="admin-subtabs" role="tablist">
+        <button class="subtab active" type="button" data-subtab="nodes">Nodes</button>
+        <button class="subtab" type="button" data-subtab="keys">OCI Keys</button>
+        <button class="subtab" type="button" data-subtab="panels">Panels</button>
+        <button class="subtab" type="button" data-subtab="users">Users &amp; Roles</button>
+        <button class="subtab" type="button" data-subtab="system">System</button>
+      </div>
+
+      <div id="adminContent"></div>
+    </div>
+  </main>
+
+  <div id="sheetBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div id="sheetModal" class="modal"></div>
+  </div>
+
+  <script src="/static/app.js?v=11"></script>
+</body>
+</html>
